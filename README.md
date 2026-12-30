@@ -8,7 +8,7 @@ Automated financial news monitoring and stock-impact analysis system. It polls E
 - **RSS Fetcher (`services/newsService.js`)**: Aggregates and deduplicates articles across 7 Economic Times RSS feeds (Top Stories, Markets, Stocks, Companies, Industry, Economy, Tech).
 - **Monitor Pipeline (`services/monitorService.js`)**: Skips already-seen article URLs, invokes the Python agent for new articles, stores analysis in MongoDB (`models/Articles.js` with a **30-day TTL**), and triggers email alerts for high-impact stories.
 - **AI Impact Agent (`Agent/agents.py`)**: Two-stage `langchain-groq` structured-output pipeline (Stage 1 headline triage → Stage 2 full-article impact analysis with automatic model fallback on rate limits).
-- **Email Notifier (`services/emailService.js`)**: Sends formatted alerts via Nodemailer when `is_high_impact` is true.
+- **Email Notifier (`services/emailService.js`)**: Sends formatted alerts via the Brevo HTTP API when `is_high_impact` is true.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ Automated financial news monitoring and stock-impact analysis system. It polls E
 - **Python** (3.11+ / `Agent/.venv`)
 - **MongoDB** (e.g., MongoDB Atlas)
 - **Groq API Key**
-- **SMTP / Email credentials** (e.g., Gmail App Password)
+- **Brevo API Key** (with a verified sender email)
 
 ## Environment Variables
 
@@ -26,8 +26,8 @@ Create a `.env` file in the project root (and/or `Agent/.env` for `GROQ_API_KEY`
 PORT=5000
 MONGO_URI=mongodb+srv://<user>:<password>@<cluster>/<db>
 GROQ_API_KEY=gsk_...
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASS=your-app-password
+EMAIL_USER=your-verified-sender@gmail.com
+BREVO_API_KEY=xkeysib-...
 NOTIFY_EMAIL=recipient@gmail.com
 ```
 
@@ -67,4 +67,4 @@ NOTIFY_EMAIL=recipient@gmail.com
      ```bash
      npm start
      ```
-4. Add all environment variables (`MONGO_URI`, `GROQ_API_KEY`, `EMAIL_USER`, `EMAIL_PASS`, `NOTIFY_EMAIL`) in Render's **Environment** tab.
+4. Add all environment variables (`MONGO_URI`, `GROQ_API_KEY`, `EMAIL_USER`, `BREVO_API_KEY`, `NOTIFY_EMAIL`) in Render's **Environment** tab.
